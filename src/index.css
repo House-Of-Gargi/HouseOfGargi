@@ -4830,7 +4830,7 @@ h3 { font-weight: 600; font-size: clamp(22px, 2.8vw, 28px); line-height: 1.3; }
     box-shadow: none !important;
   }
 
-  /* JOIN US BUTTON: Outline Button (Transparent Glass on hero, White on scroll, Red on hover) */
+  /* JOIN US BUTTON */
   .navbar__icons .navbar__join-pill-btn,
   .navbar__join-pill-btn {
     font-family: var(--font-nav) !important;
@@ -4841,6 +4841,9 @@ h3 { font-weight: 600; font-size: clamp(22px, 2.8vw, 28px); line-height: 1.3; }
     padding: 12px 26px !important;
     min-height: 48px !important;
     border-radius: 9px !important;
+    background: #FFFFFF !important;
+    border: 1.5px solid var(--soft-gold-line) !important;
+    color: #231812 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -4853,10 +4856,13 @@ h3 { font-weight: 600; font-size: clamp(22px, 2.8vw, 28px); line-height: 1.3; }
   }
 
   .navbar--hero .navbar__join-pill-btn {
-    background: rgba(255, 255, 255, 0.12) !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.6) !important;
+    background: rgba(255, 255, 255, 0.18) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
     color: #FFFFFF !important;
-    box-shadow: none !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16) !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important;
   }
 }
 
@@ -4865,6 +4871,7 @@ h3 { font-weight: 600; font-size: clamp(22px, 2.8vw, 28px); line-height: 1.3; }
   border: 1.5px solid var(--soft-gold-line) !important;
   color: #231812 !important;
   box-shadow: none !important;
+  text-shadow: none !important;
 }
 
 .navbar__icons .navbar__join-pill-btn:hover,
@@ -4873,9 +4880,16 @@ h3 { font-weight: 600; font-size: clamp(22px, 2.8vw, 28px); line-height: 1.3; }
   color: #7A2331 !important;
   border-color: #7A2331 !important;
   box-shadow: none !important;
+  text-shadow: none !important;
 }
 
-/* Wishlist Button: Solid White with Maroon Accent, 48px height, 9px radius */
+.navbar--hero .navbar__join-pill-btn:hover {
+  background: #FFFFFF !important;
+  color: #7A2331 !important;
+  border-color: #7A2331 !important;
+}
+
+/* Wishlist Button: Sharing Exact Same Properties as Join Us */
 .navbar__icons .navbar__wishlist-pill-btn,
 .navbar__wishlist-pill-btn {
   font-family: var(--font-nav) !important;
@@ -4888,8 +4902,8 @@ h3 { font-weight: 600; font-size: clamp(22px, 2.8vw, 28px); line-height: 1.3; }
   border-radius: 9px !important;
   background: #FFFFFF !important;
   border: 1.5px solid var(--soft-gold-line) !important;
-  color: #7A2331 !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+  color: #231812 !important;
+  box-shadow: none !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 8px !important;
@@ -4898,26 +4912,45 @@ h3 { font-weight: 600; font-size: clamp(22px, 2.8vw, 28px); line-height: 1.3; }
 }
 
 .navbar--hero .navbar__wishlist-pill-btn {
-  background: #FFFFFF !important;
-  border: 1.5px solid rgba(228, 211, 174, 0.9) !important;
-  color: #7A2331 !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important;
 }
 
 .navbar--scrolled .navbar__wishlist-pill-btn {
   background: #FFFFFF !important;
   border: 1.5px solid var(--soft-gold-line) !important;
-  color: #7A2331 !important;
+  color: #231812 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
 }
 
 .navbar__icons .navbar__wishlist-pill-btn:hover,
 .navbar__wishlist-pill-btn:hover {
-  background: #FAF7F2 !important;
-  color: #5E1A25 !important;
+  background: #FFFFFF !important;
+  color: #7A2331 !important;
   border-color: #7A2331 !important;
-  transform: translateY(-1px);
+  box-shadow: none !important;
+  text-shadow: none !important;
 }
 
-/* Profile Icon Button: Matches 48px height, 9px radius, and solid white presence */
+.navbar--hero .navbar__wishlist-pill-btn:hover {
+  background: #FFFFFF !important;
+  color: #7A2331 !important;
+  border-color: #7A2331 !important;
+}
+
+.navbar--hero .navbar__wishlist-pill-btn .navbar__badge {
+  background: #7A2331 !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Profile Icon Button: Rounded Circular Button (48px circle, border-radius: 50%) */
 .navbar__icons .navbar__profile-icon-btn,
 .navbar__profile-icon-btn {
   display: inline-flex !important;
@@ -4926,36 +4959,49 @@ h3 { font-weight: 600; font-size: clamp(22px, 2.8vw, 28px); line-height: 1.3; }
   width: 48px !important;
   height: 48px !important;
   min-height: 48px !important;
-  border-radius: 9px !important;
+  min-width: 48px !important;
+  border-radius: 50% !important;
   background: #FFFFFF !important;
   border: 1.5px solid var(--soft-gold-line) !important;
-  color: #7A2331 !important;
+  color: #231812 !important;
   cursor: pointer !important;
   transition: all 250ms ease !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+  box-shadow: none !important;
   outline: none !important;
   padding: 0 !important;
   flex-shrink: 0 !important;
 }
 
 .navbar--hero .navbar__profile-icon-btn {
-  background: #FFFFFF !important;
-  border: 1.5px solid rgba(228, 211, 174, 0.9) !important;
-  color: #7A2331 !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  color: #FFFFFF !important;
+  border-radius: 50% !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16) !important;
 }
 
 .navbar--scrolled .navbar__profile-icon-btn {
   background: #FFFFFF !important;
   border: 1.5px solid var(--soft-gold-line) !important;
-  color: #7A2331 !important;
+  color: #231812 !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
 }
 
 .navbar__icons .navbar__profile-icon-btn:hover,
 .navbar__profile-icon-btn:hover {
-  background: #FAF7F2 !important;
-  color: #5E1A25 !important;
+  background: #FFFFFF !important;
+  color: #7A2331 !important;
   border-color: #7A2331 !important;
-  transform: translateY(-1px);
+  box-shadow: none !important;
+}
+
+.navbar--hero .navbar__profile-icon-btn:hover {
+  background: #FFFFFF !important;
+  color: #7A2331 !important;
+  border-color: #7A2331 !important;
 }
 
 @media (max-width: 900px) {
