@@ -1018,6 +1018,14 @@ export default function SellerLoginPage() {
                       }}>
                         Phone Number
                       </label>
+                      <button
+                        type="button"
+                        onClick={switchToEmail}
+                        className="auth-switch-btn"
+                      >
+                        <Mail style={{ width: 14, height: 14 }} />
+                        Use Email Address
+                      </button>
                     </div>
 
                     {/* Phone Input with Indian Flag & Auto +91 */}

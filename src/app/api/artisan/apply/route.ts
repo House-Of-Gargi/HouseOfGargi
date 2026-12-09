@@ -46,14 +46,14 @@ export async function POST(req: Request) {
       signature = '',
     } = body;
 
-    if (!name || !phone || !typeOfArt) {
+    if (!name || !email || !phone || !typeOfArt) {
       return NextResponse.json(
-        { success: false, message: 'Required application fields missing (name, phone, craft type).' },
+        { success: false, message: 'Required application fields missing (name, email, phone, craft type).' },
         { status: 400 }
       );
     }
 
-    const cleanEmail = String(email || '').toLowerCase().trim();
+    const cleanEmail = String(email).toLowerCase().trim();
     const appNumber = `HG-ART-${Math.floor(100000 + Math.random() * 900000)}`;
     const parsedAge = age !== undefined && age !== null && age !== '' ? parseInt(String(age), 10) : null;
 
