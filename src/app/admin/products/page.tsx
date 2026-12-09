@@ -383,7 +383,7 @@ export default function ProductApprovalsPage() {
           Total Catalog <span style={{ color: 'var(--maharani-maroon)' }}>Directory</span> ({products.length})
         </h1>
         <p style={{ margin: '0.35rem 0 0', color: '#4A3E36', fontSize: '1.05rem' }}>
-          Live boutique inventory of all handcrafted creations preserved under Master Artisan Gopal Chandra Dey (HG-84192).
+          Live boutique inventory of all handcrafted creations across House of Gargi artisans.
         </p>
       </div>
 

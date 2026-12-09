@@ -15,35 +15,67 @@ export async function GET(req: Request) {
 
   // Authoritative Supabase query using privileged service role client (bypasses RLS)
   try {
-    const { data, error } = await supabaseAdmin
-      .from('products')
-      .select('*')
-      .is('deleted_at', null)
-      .order('created_at', { ascending: false });
+    const [{ data, error }, { data: profs }, { data: apps }] = await Promise.all([
+      supabaseAdmin
+        .from('products')
+        .select('*')
+        .is('deleted_at', null)
+        .order('created_at', { ascending: false }),
+      supabaseAdmin.from('artisan_profiles').select('user_email, full_name'),
+      supabaseAdmin.from('artisan_applications').select('email, name, application_number').eq('status', 'approved'),
+    ]);
+
+    const artisanMap = new Map<string, { name: string; no: string }>();
+    for (const a of apps || []) {
+      const e = (a.email || '').toLowerCase().trim();
+      if (e) {
+        artisanMap.set(e, {
+          name: a.name || '',
+          no: e === 'team.anga9@gmail.com' ? 'HG-84192' : a.application_number || '',
+        });
+      }
+    }
+    for (const pr of profs || []) {
+      const e = (pr.user_email || '').toLowerCase().trim();
+      if (e) {
+        const prev = artisanMap.get(e);
+        artisanMap.set(e, {
+          name: pr.full_name || prev?.name || '',
+          no: prev?.no || (e === 'team.anga9@gmail.com' ? 'HG-84192' : ''),
+        });
+      }
+    }
 
     if (!error && Array.isArray(data)) {
-      const formatted = data.map((p) => ({
-        id: p.id,
-        productNo: p.product_number || `ART-${p.id.slice(0, 5)}`,
-        name: p.name,
-        category: p.category,
-        price: p.price_in_rupees || p.price || 0,
-        stock: p.stock ?? 10,
-        totalSales: p.total_units_sold || 0,
-        images: Array.isArray(p.images) && p.images.length > 0 ? p.images : [p.image_url || '/images/category-sarees.png'],
-        description: p.description || '',
-        artisanName: p.artisan_name || 'Master Handloom Guild',
-        artType: p.craft_technique || p.technique || 'Handloom Heritage',
-        fabric: p.fabric || 'Pure Silk',
-        occasion: p.occasion || 'Festive',
-        region: p.region || 'India',
-        care: p.care || 'Dry clean recommended.',
-        sizes: p.sizes || ['Free Size'],
-        curationStatus: p.curation_status || 'approved',
-        createdAt: p.created_at,
-        isHidden: Boolean(p.is_hidden),
-        isDeleted: false,
-      }));
+      const formatted = data.map((p) => {
+        const pEmail = (p.artisan_email || '').toLowerCase().trim();
+        const owner = artisanMap.get(pEmail || 'team.anga9@gmail.com');
+        return {
+          id: p.id,
+          productNo: p.product_number || `ART-${p.id.slice(0, 5)}`,
+          name: p.name,
+          category: p.category,
+          price: p.price_in_rupees || p.price || 0,
+          stock: p.stock ?? 10,
+          totalSales: p.total_units_sold || 0,
+          images: Array.isArray(p.images) && p.images.length > 0 ? p.images : [p.image_url || '/images/category-sarees.png'],
+          description: p.description || '',
+          artisanName: p.artisan_name || owner?.name || 'Verified Artisan',
+          artisanNo: owner?.no || '',
+          artisanEmail: pEmail,
+          artisan_email: pEmail,
+          artType: p.craft_technique || p.technique || 'Handloom Heritage',
+          fabric: p.fabric || 'Pure Silk',
+          occasion: p.occasion || 'Festive',
+          region: p.region || 'India',
+          care: p.care || 'Dry clean recommended.',
+          sizes: p.sizes || ['Free Size'],
+          curationStatus: p.curation_status || 'approved',
+          createdAt: p.created_at,
+          isHidden: Boolean(p.is_hidden),
+          isDeleted: false,
+        };
+      });
 
       return NextResponse.json({
         success: true,
@@ -194,8 +226,7 @@ export async function POST(req: Request) {
       region = 'India',
       care = 'Dry clean recommended.',
       curationStatus = 'approved',
-      artisanEmail = 'team.anga9@gmail.com',
-      artisanName = 'Gopal Chandra Dey',
+      artisanEmail = '',
     } = body;
 
     if (!name || !price) {
@@ -211,18 +242,17 @@ export async function POST(req: Request) {
       name: name.trim(),
       category: (category || 'sarees').toLowerCase().trim(),
       price_in_rupees: numericPrice,
-      price: numericPrice,
       stock: Number(stock) || 5,
       description: description.trim(),
       images: Array.isArray(images) && images.length > 0 ? images : ['/images/category-sarees.png'],
+      image_url: Array.isArray(images) && images.length > 0 ? images[0] : '/images/category-sarees.png',
       fabric: fabric.trim() || 'Pure Silk',
       craft_technique: (artType || technique || 'Handloom Heritage').trim(),
       occasion: occasion.trim() || 'Festive & Ceremonial',
       region: region.trim() || 'India',
       care: care.trim() || 'Dry clean recommended.',
       curation_status: curationStatus,
-      artisan_email: artisanEmail,
-      artisan_name: artisanName,
+      artisan_email: (artisanEmail || body.artisan_email || '').toLowerCase().trim() || null,
       is_hidden: false,
       total_units_sold: 0,
       created_at: new Date().toISOString(),
