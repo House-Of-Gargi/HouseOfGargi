@@ -144,7 +144,7 @@ export default function ArtisanApplyPage() {
       const checkRes = await fetch('/api/auth/check-artisan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: digits }),
+        body: JSON.stringify({ phone: digits, purpose: 'apply' }),
       });
       const checkData = await checkRes.json();
 
@@ -274,7 +274,7 @@ export default function ArtisanApplyPage() {
     if (!isPhoneVerified) {
       return 'Please verify and lock in your mobile number with OTP before proceeding to the next step.';
     }
-    if (!formData.email.trim() || !formData.email.includes('@')) {
+    if (formData.email.trim() && !formData.email.includes('@')) {
       return 'Please enter a valid email address';
     }
     if (!formData.gender) return 'Please select your gender';
@@ -1225,14 +1225,13 @@ export default function ArtisanApplyPage() {
 
                   <div>
                     <label className="artisan-label">
-                      EMAIL ADDRESS <span style={{ color: '#7A2331' }}>*</span>
+                      EMAIL ADDRESS
                     </label>
                     <input
                       type="email"
                       value={formData.email}
                       onChange={(e) => handleInputChange('email', e.target.value)}
                       placeholder="Enter your email address"
-                      required
                       className="artisan-input-field"
                     />
                   </div>

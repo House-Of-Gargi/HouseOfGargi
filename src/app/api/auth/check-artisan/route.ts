@@ -45,6 +45,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const rawPhone = (body.phone || '').trim();
     const rawEmail = (body.email || '').trim().toLowerCase();
+    const purpose = (body.purpose || 'login').toLowerCase().trim();
 
     // 1. Phone-based Artisan Verification
     if (rawPhone) {
@@ -78,6 +79,15 @@ export async function POST(req: Request) {
         });
 
         if (matchedLocal) {
+          if (purpose === 'login' && matchedLocal.status && matchedLocal.status !== 'approved') {
+            return NextResponse.json({
+              registered: false,
+              pendingApproval: true,
+              status: matchedLocal.status,
+              artisanName: matchedLocal.name,
+              message: 'Your artisan application is pending admin approval. You can sign in once approved.',
+            }, { status: 403 });
+          }
           return NextResponse.json({
             registered: true,
             isMasterArtisan: matchedLocal.email === 'team.anga9@gmail.com',
@@ -100,6 +110,19 @@ export async function POST(req: Request) {
           .maybeSingle();
 
         if (!error && matchedApp) {
+          if (purpose === 'login' && matchedApp.status !== 'approved') {
+            return NextResponse.json(
+              {
+                registered: false,
+                pendingApproval: true,
+                status: matchedApp.status,
+                artisanName: matchedApp.name,
+                applicationNumber: matchedApp.application_number,
+                message: 'Your artisan application is currently under review. You will be able to sign in once approved by an administrator.',
+              },
+              { status: 403 }
+            );
+          }
           return NextResponse.json({
             registered: true,
             isMasterArtisan: false,

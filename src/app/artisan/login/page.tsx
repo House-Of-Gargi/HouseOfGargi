@@ -165,11 +165,16 @@ export default function SellerLoginPage() {
         const checkRes = await fetch('/api/auth/check-artisan', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone: targetDigits }),
+          body: JSON.stringify({ phone: targetDigits, purpose: 'login' }),
         });
         const checkData = await checkRes.json();
 
         if (!checkRes.ok || !checkData?.registered) {
+          if (checkData?.pendingApproval) {
+            setError(checkData.message || 'Your artisan application is pending admin approval. You can sign in once approved.');
+            setLoading(false);
+            return;
+          }
           setNotRegistered(true);
           setLoading(false);
           return;
@@ -1013,14 +1018,6 @@ export default function SellerLoginPage() {
                       }}>
                         Phone Number
                       </label>
-                      <button
-                        type="button"
-                        onClick={switchToEmail}
-                        className="auth-switch-btn"
-                      >
-                        <Mail style={{ width: 14, height: 14 }} />
-                        Use Email Address
-                      </button>
                     </div>
 
                     {/* Phone Input with Indian Flag & Auto +91 */}
