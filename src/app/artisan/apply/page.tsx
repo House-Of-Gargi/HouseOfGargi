@@ -335,7 +335,9 @@ export default function ArtisanApplyPage() {
         throw new Error(data.message || 'Failed to submit application.');
       }
 
-      setSubmittedAppId(data.applicationId || 'HG-ART-2026');
+      setSubmittedAppId(
+        data.applicationId || data.applicationNumber || data.application?.application_number || 'HG-ART-2026'
+      );
       window.scrollTo({ top: 60, behavior: 'smooth' });
     } catch (err: any) {
       setError(err?.message || 'Error submitting application. Please try again.');

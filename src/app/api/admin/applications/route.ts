@@ -120,6 +120,28 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: false, message: error.message }, { status: 500 });
     }
 
+    // If approved, promote user to artisan in user_roles and create/activate artisan_profiles
+    if (status === 'approved' && data?.email) {
+      const adminEmail = body.adminEmail || 'admin@gargisaha.com';
+      await supabaseAdmin.from('user_roles').upsert({
+        user_email: data.email.toLowerCase().trim(),
+        role: 'artisan',
+        assigned_by: adminEmail,
+        updated_at: new Date().toISOString(),
+      });
+
+      await supabaseAdmin.from('artisan_profiles').upsert({
+        user_email: data.email.toLowerCase().trim(),
+        full_name: data.name,
+        phone: data.phone,
+        craft_specialty: data.type_of_art || 'Handloom Heritage',
+        region: data.state || 'India',
+        is_verified: true,
+        is_active: true,
+        updated_at: new Date().toISOString(),
+      });
+    }
+
     return NextResponse.json({
       success: true,
       message: `Application ${id} updated to ${status}`,
