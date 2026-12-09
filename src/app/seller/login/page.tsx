@@ -49,6 +49,7 @@ export default function SellerLoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [notRegistered, setNotRegistered] = useState(false);
+  const [pendingApproval, setPendingApproval] = useState(false);
   const [registeredArtisanName, setRegisteredArtisanName] = useState<string>('');
   const [verifiedTarget, setVerifiedTarget] = useState('');
   const [verificationToken, setVerificationToken] = useState<string>('');
@@ -129,6 +130,7 @@ export default function SellerLoginPage() {
     setPhone('+91 ');
     setError('');
     setNotRegistered(false);
+    setPendingApproval(false);
     setTimeout(() => {
       phoneInputRef.current?.focus();
     }, 50);
@@ -138,6 +140,7 @@ export default function SellerLoginPage() {
     setAuthMode('email');
     setError('');
     setNotRegistered(false);
+    setPendingApproval(false);
     setTimeout(() => {
       emailInputRef.current?.focus();
     }, 50);
@@ -148,6 +151,7 @@ export default function SellerLoginPage() {
     e.preventDefault();
     setError('');
     setNotRegistered(false);
+    setPendingApproval(false);
 
     if (authMode === 'phone') {
       const targetDigits = getCleanPhoneDigits(phone);
@@ -169,7 +173,7 @@ export default function SellerLoginPage() {
 
         if (!checkRes.ok || !checkData?.registered) {
           if (checkData?.pendingApproval) {
-            setError(checkData.message || 'Your artisan application is pending admin approval. You can sign in once approved.');
+            setPendingApproval(true);
             setLoading(false);
             return;
           }
@@ -232,11 +236,16 @@ export default function SellerLoginPage() {
         const checkRes = await fetch('/api/auth/check-artisan', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: cleanEmail }),
+          body: JSON.stringify({ email: cleanEmail, purpose: 'login' }),
         });
         const checkData = await checkRes.json();
 
         if (!checkRes.ok || !checkData?.registered) {
+          if (checkData?.pendingApproval) {
+            setPendingApproval(true);
+            setLoading(false);
+            return;
+          }
           setNotRegistered(true);
           setLoading(false);
           return;
@@ -1037,6 +1046,7 @@ export default function SellerLoginPage() {
                           const digits = val.slice(0, 10);
                           setPhone(`+91 ${digits}`);
                           if (notRegistered) setNotRegistered(false);
+                          if (pendingApproval) setPendingApproval(false);
                           if (error) setError('');
                         }}
                         placeholder="10-digit mobile number"
@@ -1055,6 +1065,11 @@ export default function SellerLoginPage() {
                         <Link href="/artisan/apply" style={{ color: '#7A2331', fontWeight: 600, textDecoration: 'underline' }}>
                           Apply to join as an Artisan &rarr;
                         </Link>
+                      </div>
+                    )}
+                    {pendingApproval && (
+                      <div style={{ marginTop: '0.6rem', padding: '0.65rem 0.85rem', borderRadius: '8px', background: '#FFFBEB', border: '1px solid #FDE68A', fontSize: '0.85rem', color: '#92400E', fontWeight: 500 }}>
+                        Your application is currently <strong>under review</strong>. You can sign in once approved by our curation desk.
                       </div>
                     )}
                   </div>
@@ -1093,6 +1108,7 @@ export default function SellerLoginPage() {
                         onChange={(e) => {
                           setEmail(e.target.value);
                           if (notRegistered) setNotRegistered(false);
+                          if (pendingApproval) setPendingApproval(false);
                           if (error) setError('');
                         }}
                         placeholder="artisan@houseofgargi.com"
@@ -1110,6 +1126,11 @@ export default function SellerLoginPage() {
                         <Link href="/artisan/apply" style={{ color: '#7A2331', fontWeight: 600, textDecoration: 'underline' }}>
                           Apply to join as an Artisan &rarr;
                         </Link>
+                      </div>
+                    )}
+                    {pendingApproval && (
+                      <div style={{ marginTop: '0.6rem', padding: '0.65rem 0.85rem', borderRadius: '8px', background: '#FFFBEB', border: '1px solid #FDE68A', fontSize: '0.85rem', color: '#92400E', fontWeight: 500 }}>
+                        Your application is currently <strong>under review</strong>. You can sign in once approved by our curation desk.
                       </div>
                     )}
                   </div>

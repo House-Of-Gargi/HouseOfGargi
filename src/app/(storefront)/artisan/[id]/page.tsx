@@ -116,13 +116,12 @@ export default function ArtisanPage({ params }: ArtisanPageProps) {
     };
   }, [id, initialArtisan.name]);
 
-  // Filter products attributed to this artisan
+  // Filter products strictly attributed to this artisan (never pass another artisan's catalog)
   const allArtisanProducts = useMemo(() => {
-    const list = products.filter(
+    return products.filter(
       p => p.artisanId?.toLowerCase() === artisan.id.toLowerCase() ||
            p.artisanName?.toLowerCase() === artisan.name.toLowerCase()
     );
-    return list.length > 0 ? list : products.slice(0, 8);
   }, [artisan]);
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
