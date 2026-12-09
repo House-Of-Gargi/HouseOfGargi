@@ -230,6 +230,18 @@ export async function POST(req: Request) {
           .maybeSingle();
 
         if (appData) {
+          if (purpose === 'login' && appData.status !== 'approved') {
+            return NextResponse.json(
+              {
+                registered: false,
+                pendingApproval: true,
+                status: appData.status,
+                artisanName: appData.name,
+                message: 'Your artisan application is currently under review. You will be able to sign in once approved by an administrator.',
+              },
+              { status: 403 }
+            );
+          }
           return NextResponse.json({
             registered: true,
             artisanName: appData.name,
