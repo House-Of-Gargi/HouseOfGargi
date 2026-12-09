@@ -317,7 +317,52 @@ export default function SellerProductsPage() {
       const res = await fetch('/api/admin/products');
       const data = await res.json();
       if (data.success && Array.isArray(data.products)) {
-        setProducts(data.products);
+        // Isolate catalog strictly to the currently logged-in artisan
+        let sessionEmail = '';
+        let sessionPhone = '';
+        let sessionName = '';
+        let sessionArtisanNo = '';
+        try {
+          const sess = localStorage.getItem('artisan_session') || localStorage.getItem('auth_session');
+          if (sess) {
+            const parsed = JSON.parse(sess);
+            sessionEmail = (parsed.email || '').toLowerCase().trim();
+            sessionPhone = (parsed.phone || '').replace(/\D/g, '').slice(-10);
+            sessionName = (parsed.name || '').toLowerCase().trim();
+            sessionArtisanNo = (parsed.artisanNo || parsed.id || '').toLowerCase().trim();
+          }
+        } catch {}
+
+        const isMaster =
+          !sessionEmail && !sessionPhone
+            ? false
+            : sessionEmail === 'team.anga9@gmail.com' ||
+              sessionEmail === 'artisan@gargisaha.com' ||
+              sessionPhone === '9876543210' ||
+              sessionArtisanNo === 'hg-84192' ||
+              sessionArtisanNo === 'gopal-chandra-dey';
+
+        const ownProducts = data.products.filter((p: any) => {
+          const pEmail = (p.artisan_email || p.artisanEmail || '').toLowerCase().trim();
+          const pId = (p.artisanId || '').toLowerCase().trim();
+          const pName = (p.artisanName || '').toLowerCase().trim();
+
+          if (isMaster) {
+            return (
+              pEmail === 'team.anga9@gmail.com' ||
+              pId === 'gopal-chandra-dey' ||
+              pId === 'hg-84192' ||
+              (!pEmail && !pId)
+            );
+          }
+
+          if (sessionEmail && pEmail && pEmail === sessionEmail) return true;
+          if (sessionArtisanNo && pId && pId === sessionArtisanNo) return true;
+          if (sessionName && pName && pName === sessionName) return true;
+          return false;
+        });
+
+        setProducts(ownProducts);
       }
     } catch (err) {
       console.error('Error loading products from unified API:', err);
@@ -443,6 +488,19 @@ export default function SellerProductsPage() {
 
     try {
       const newId = `art-piece-${Date.now()}`;
+      let ownerEmail = '';
+      let ownerName = '';
+      let ownerId = '';
+      try {
+        const sess = localStorage.getItem('artisan_session') || localStorage.getItem('auth_session');
+        if (sess) {
+          const parsed = JSON.parse(sess);
+          ownerEmail = (parsed.email || '').toLowerCase().trim();
+          ownerName = parsed.name || '';
+          ownerId = parsed.artisanNo || parsed.id || '';
+        }
+      } catch {}
+
       const createdItem = {
         id: newId,
         productNo: `ART-${Math.floor(10000 + Math.random() * 90000)}`,
@@ -461,6 +519,9 @@ export default function SellerProductsPage() {
         images: [newProduct.image_url],
         totalSales: 0,
         curationStatus: 'approved',
+        ...(ownerEmail ? { artisan_email: ownerEmail, artisanEmail: ownerEmail } : {}),
+        ...(ownerName ? { artisanName: ownerName } : {}),
+        ...(ownerId ? { artisanId: ownerId } : {}),
       };
 
       await fetch('/api/admin/products', {
