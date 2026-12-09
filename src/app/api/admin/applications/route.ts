@@ -120,26 +120,41 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: false, message: error.message }, { status: 500 });
     }
 
-    // If approved, promote user to artisan in user_roles and create/activate artisan_profiles
+    // If approved, promote user to artisan in user_roles (unless already admin/super_admin) and create/activate artisan_profiles
     if (status === 'approved' && data?.email) {
       const adminEmail = body.adminEmail || 'admin@gargisaha.com';
-      await supabaseAdmin.from('user_roles').upsert({
-        user_email: data.email.toLowerCase().trim(),
-        role: 'artisan',
-        assigned_by: adminEmail,
-        updated_at: new Date().toISOString(),
-      });
+      const cleanArtisanEmail = data.email.toLowerCase().trim();
+      const { data: existingRole } = await supabaseAdmin
+        .from('user_roles')
+        .select('role')
+        .eq('user_email', cleanArtisanEmail)
+        .maybeSingle();
 
-      await supabaseAdmin.from('artisan_profiles').upsert({
-        user_email: data.email.toLowerCase().trim(),
-        full_name: data.name,
-        phone: data.phone,
-        craft_specialty: data.type_of_art || 'Handloom Heritage',
-        region: data.state || 'India',
-        is_verified: true,
-        is_active: true,
-        updated_at: new Date().toISOString(),
-      });
+      if (!existingRole || (existingRole.role !== 'admin' && existingRole.role !== 'super_admin')) {
+        await supabaseAdmin.from('user_roles').upsert(
+          {
+            user_email: cleanArtisanEmail,
+            role: 'artisan',
+            assigned_by: adminEmail,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'user_email' }
+        );
+      }
+
+      await supabaseAdmin.from('artisan_profiles').upsert(
+        {
+          user_email: cleanArtisanEmail,
+          full_name: data.name,
+          phone: data.phone,
+          craft_specialty: data.type_of_art || 'Handloom Heritage',
+          region: data.state || 'India',
+          is_verified: true,
+          is_active: true,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_email' }
+      );
     }
 
     return NextResponse.json({
