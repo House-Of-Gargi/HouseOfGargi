@@ -253,7 +253,8 @@ export default function ProductQCApprovalsPage() {
                     </h3>
                   </div>
                   <div style={{ fontSize: '0.84rem', color: '#6A5A50', marginTop: '3px' }}>
-                    By <strong>{item.artisanName}</strong> ({item.artisanNo}) &bull; {item.artType} &bull; ₹{item.price.toLocaleString('en-IN')}
+                    By <strong>{item.artisanName || 'Gopal Chandra D'}</strong>
+                    {item.artisanNo ? ` (${item.artisanNo})` : ''} &bull; {item.artType} &bull; ₹{item.price.toLocaleString('en-IN')}
                   </div>
                 </div>
               </div>
@@ -280,47 +281,131 @@ export default function ProductQCApprovalsPage() {
                   <span>Inspect Art Details</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => handleDecision(item.id, 'approved')}
-                  style={{
-                    padding: '0.5rem 1.15rem',
-                    backgroundColor: '#2E7D32',
-                    border: 'none',
-                    borderRadius: '5px',
-                    color: '#FFFFFF',
-                    fontWeight: 700,
-                    fontSize: '0.84rem',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.4rem',
-                  }}
-                >
-                  <Check size={15} />
-                  <span>Accept &amp; Publish</span>
-                </button>
+                {item.curationStatus === 'approved' ? (
+                  <>
+                    <span
+                      style={{
+                        padding: '0.45rem 0.9rem',
+                        backgroundColor: '#E8F5E9',
+                        border: '1px solid #A5D6A7',
+                        borderRadius: '5px',
+                        color: '#2E7D32',
+                        fontWeight: 700,
+                        fontSize: '0.82rem',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.35rem',
+                      }}
+                    >
+                      <CheckCircle2 size={14} />
+                      <span>Approved &amp; Live</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDecision(item.id, 'rejected')}
+                      style={{
+                        padding: '0.5rem 0.95rem',
+                        backgroundColor: 'transparent',
+                        border: '1.5px solid #EF9A9A',
+                        borderRadius: '5px',
+                        color: '#C62828',
+                        fontWeight: 700,
+                        fontSize: '0.82rem',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.35rem',
+                      }}
+                    >
+                      <X size={14} />
+                      <span>Unpublish</span>
+                    </button>
+                  </>
+                ) : item.curationStatus === 'rejected' ? (
+                  <>
+                    <span
+                      style={{
+                        padding: '0.45rem 0.9rem',
+                        backgroundColor: '#FFEBEE',
+                        border: '1px solid #FFCDD2',
+                        borderRadius: '5px',
+                        color: '#C62828',
+                        fontWeight: 700,
+                        fontSize: '0.82rem',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.35rem',
+                      }}
+                    >
+                      <XCircle size={14} />
+                      <span>Rejected</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDecision(item.id, 'approved')}
+                      style={{
+                        padding: '0.5rem 1.05rem',
+                        backgroundColor: '#2E7D32',
+                        border: 'none',
+                        borderRadius: '5px',
+                        color: '#FFFFFF',
+                        fontWeight: 700,
+                        fontSize: '0.82rem',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.35rem',
+                      }}
+                    >
+                      <Check size={14} />
+                      <span>Re-Approve &amp; Publish</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleDecision(item.id, 'approved')}
+                      style={{
+                        padding: '0.5rem 1.15rem',
+                        backgroundColor: '#2E7D32',
+                        border: 'none',
+                        borderRadius: '5px',
+                        color: '#FFFFFF',
+                        fontWeight: 700,
+                        fontSize: '0.84rem',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.4rem',
+                      }}
+                    >
+                      <Check size={15} />
+                      <span>Accept &amp; Publish</span>
+                    </button>
 
-                <button
-                  type="button"
-                  onClick={() => handleDecision(item.id, 'rejected')}
-                  style={{
-                    padding: '0.5rem 1rem',
-                    backgroundColor: 'transparent',
-                    border: '1.5px solid #EF9A9A',
-                    borderRadius: '5px',
-                    color: '#C62828',
-                    fontWeight: 700,
-                    fontSize: '0.84rem',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
-                  }}
-                >
-                  <X size={15} />
-                  <span>Reject</span>
-                </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDecision(item.id, 'rejected')}
+                      style={{
+                        padding: '0.5rem 1rem',
+                        backgroundColor: 'transparent',
+                        border: '1.5px solid #EF9A9A',
+                        borderRadius: '5px',
+                        color: '#C62828',
+                        fontWeight: 700,
+                        fontSize: '0.84rem',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.35rem',
+                      }}
+                    >
+                      <X size={15} />
+                      <span>Reject</span>
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           ))}

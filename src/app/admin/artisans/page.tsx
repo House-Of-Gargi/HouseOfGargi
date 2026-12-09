@@ -87,13 +87,15 @@ export default function VerifiedArtisansPage() {
       const res = await fetch('/api/admin/products');
       const data = await res.json();
       if (data.success && Array.isArray(data.products)) {
-        const isGopal = (artisan.artisanNo === 'HG-84192') ||
-          (artisan.name && artisan.name.toLowerCase().includes('gopal')) ||
-          (artisan.applicationId === 'HG-ART-260501');
+        const isGopal =
+          artisan.email?.toLowerCase() === 'team.anga9@gmail.com' ||
+          artisan.artisanNo === 'HG-84192' ||
+          artisan.applicationId === 'HG-ART-260501';
 
         let matched = data.products;
         if (!isGopal) {
           matched = data.products.filter((p: any) =>
+            (artisan.email && (p.artisan_email || p.artisanEmail || '').toLowerCase() === artisan.email.toLowerCase()) ||
             (p.artisanNo && p.artisanNo === artisan.artisanNo) ||
             (p.artisanName && p.artisanName.toLowerCase() === artisan.name.toLowerCase()) ||
             (p.artisanId && p.artisanId === artisan.applicationId)
