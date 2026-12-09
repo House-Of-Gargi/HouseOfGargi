@@ -1,32 +1,8 @@
 import { NextResponse } from 'next/server';
-import { proxyToBackend } from '@/lib/apiProxy';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 
-export async function GET(req: Request) {
-  try {
-    const res = await proxyToBackend(req, '/api/v1/admin/artisans');
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && Array.isArray(data.artisans) && data.artisans.length > 0) {
-      const normalized = data.artisans.map((a: any) => ({
-        applicationId: a.applicationId || a.application_number || a.id,
-        id: a.id || a.user_email,
-        artisanNo: a.artisanNo || a.artisan_no || (a.user_email === 'team.anga9@gmail.com' ? 'HG-84192' : ''),
-        name: a.name || a.full_name || 'Artisan',
-        email: a.email || a.user_email || '',
-        phone: a.phone || '',
-        state: a.state || a.region || 'India',
-        typeOfArt: a.typeOfArt || a.craft_specialty || 'Handloom Heritage',
-        totalRegisteredProducts: a.totalRegisteredProducts || 0,
-        totalSales: a.totalSales || 0,
-        products: Array.isArray(a.products) ? a.products : [],
-      }));
-      return NextResponse.json({ success: true, count: normalized.length, artisans: normalized });
-    }
-  } catch {
-    // Fall through to direct Supabase fallback
-  }
-
-  // Direct Supabase fallback: merge approved artisan_applications and verified artisan_profiles
+export async function GET() {
+  // Authoritative merge from Supabase: approved artisan_applications + verified artisan_profiles
   try {
     const [{ data: approvedApps }, { data: verifiedProfiles }] = await Promise.all([
       supabaseAdmin
