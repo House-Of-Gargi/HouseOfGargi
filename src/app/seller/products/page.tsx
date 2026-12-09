@@ -22,6 +22,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import CustomDropdown from '@/components/CustomDropdown';
+import { TableSkeletonRows } from '@/components/admin/AdminLoadingSpinner';
 
 const DEFAULT_CATEGORY_OPTIONS = [
   { value: 'sarees', label: 'Sarees' },
@@ -707,12 +708,7 @@ export default function SellerProductsPage() {
           </thead>
           <tbody>
             {loading ? (
-              <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '3rem', color: 'var(--stone-taupe)' }}>
-                  <Loader2 className="animate-spin" size={20} style={{ margin: '0 auto 8px auto', color: 'var(--maharani-maroon)' }} />
-                  <div>Loading atelier catalog...</div>
-                </td>
-              </tr>
+              <TableSkeletonRows cols={6} rows={5} />
             ) : filteredProducts.length > 0 ? (
               filteredProducts.map(product => {
                 const stock = Number(product.stock) || 0;

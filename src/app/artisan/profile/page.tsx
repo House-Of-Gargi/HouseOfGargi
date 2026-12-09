@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import ArtisanProfileModal from '@/components/ArtisanProfileModal';
 import ArtisanQuestionnaireDossier from '@/components/ArtisanQuestionnaireDossier';
+import { ProfileSkeletonBlock } from '@/components/admin/AdminLoadingSpinner';
 
 export default function PersonalArtisanProfilePage() {
   const [loading, setLoading] = useState(true);
@@ -220,12 +221,7 @@ export default function PersonalArtisanProfilePage() {
   };
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '50vh', gap: '1rem' }}>
-        <Loader2 className="animate-spin" style={{ width: 36, height: 36, color: 'var(--maharani-maroon)' }} />
-        <span style={{ fontSize: '0.95rem', color: 'var(--ink-brown)', fontWeight: 600 }}>Loading Master Artisan Profile...</span>
-      </div>
-    );
+    return <ProfileSkeletonBlock />;
   }
 
   return (
